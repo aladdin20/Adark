@@ -1,0 +1,17 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies (if tooling is added later)
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
+
+# Packaged extension artifacts
+*.zip
+*.crx
+*.pem
