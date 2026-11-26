@@ -7,10 +7,10 @@
   const ORIGIN = location.origin;
 
   const DEFAULT_SETTINGS = {
-    enabled: false,
+    enabled: true,
     invert: false,
     darkenBright: true,
-    dimColors: false
+    dimColors: true
   };
 
   let settings = { ...DEFAULT_SETTINGS };
