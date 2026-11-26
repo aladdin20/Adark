@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body {
+      font-family: system-ui, Arial, sans-serif;
+      width: 260px; padding: 14px;
+      background: #1e1e1e; color: #eee; margin: 0;
+    }
+    h3 { margin: 0 0 10px; font-size: 15px; text-align: center; }
+    #status { font-size: 12px; text-align: center; color: #8fd18f; margin-bottom: 10px; }
+    button {
+      width: 100%; padding: 9px; border: none; border-radius: 6px;
+      cursor: pointer; background: #4a90d9; color: white;
+      font-size: 14px; margin-bottom: 12px;
+    }
+    button:hover { background: #357abd; }
+    button.off { background: #555; }
+    .group-title {
+      font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.5px; color: #888;
+      margin: 8px 0 4px;
+    }
+    .row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; padding: 6px 0;
+      border-top: 1px solid #2c2c2c;
+    }
+    .row:first-of-type { border-top: none; }
+    .row label { flex: 1; cursor: pointer; }
+    .desc { font-size: 11px; color: #888; margin-left: 24px; }
+    input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+    .hint { font-size: 11px; color: #888; text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h3>🌙 Dark Mode</h3>
+  <div id="status">Checking...</div>
+  <button id="toggle">Enable on this site</button>
+
+  <div class="group-title">Modes (stack together)</div>
+
+  <div class="row">
+    <label for="invert">Invert colors</label>
+    <input type="checkbox" id="invert" />
+  </div>
+  <div class="desc">Flips the whole page. Great for plain white sites.</div>
+
+  <div class="row">
+    <label for="darkenBright">Darken bright areas</label>
+    <input type="checkbox" id="darkenBright" checked />
+  </div>
+  <div class="desc">Turns white backgrounds / dark text into dark / light equivalents. Keeps your colors.</div>
+
+  <div class="row">
+    <label for="dimColors">Dim bright colors</label>
+    <input type="checkbox" id="dimColors" />
+  </div>
+  <div class="desc">Reduces brightness / saturation without flipping anything.</div>
+
+  <div class="hint">Shortcut: Ctrl+Shift+L</div>
+  <script src="popup.js"></script>
+</body>
+</html>
