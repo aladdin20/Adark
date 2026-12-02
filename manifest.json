@@ -7,7 +7,7 @@
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Dark Mode (Alt+D)"
+    "default_title": "Dark Mode (Ctrl+Shift+L)"
   },
   "background": {
     "service_worker": "background.js"
