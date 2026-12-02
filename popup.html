@@ -31,6 +31,20 @@
     .row label { flex: 1; cursor: pointer; }
     .desc { font-size: 11px; color: #888; margin-left: 24px; }
     input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+    .slider { padding: 6px 0; border-top: 1px solid #2c2c2c; }
+    .slider-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px;
+    }
+    .slider-head output { font-size: 12px; color: #8fd18f; }
+    input[type="range"] {
+      width: 100%; margin-top: 4px; cursor: pointer; accent-color: #4a90d9;
+    }
+    #reset-adjust {
+      width: auto; padding: 4px 10px; margin: 6px 0 0;
+      font-size: 11px; background: #333; color: #ccc;
+    }
+    #reset-adjust:hover { background: #444; }
     .hint { font-size: 11px; color: #888; text-align: center; margin-top: 10px; }
   </style>
 </head>
@@ -58,6 +72,28 @@
     <input type="checkbox" id="dimColors" checked />
   </div>
   <div class="desc">Reduces brightness / saturation without flipping anything.</div>
+
+  <div class="group-title">Adjust (this site)</div>
+
+  <div class="slider">
+    <div class="slider-head">
+      <label for="brightness">Brightness</label>
+      <output id="brightness-value">100%</output>
+    </div>
+    <input type="range" id="brightness" min="25" max="100" step="5" value="100" />
+  </div>
+  <div class="desc">Below 100% dims the whole page.</div>
+
+  <div class="slider">
+    <div class="slider-head">
+      <label for="saturation">Saturation</label>
+      <output id="saturation-value">100%</output>
+    </div>
+    <input type="range" id="saturation" min="0" max="150" step="5" value="100" />
+  </div>
+  <div class="desc">0% is grayscale, above 100% is more vivid.</div>
+
+  <button id="reset-adjust">Reset sliders</button>
 
   <div class="hint">Shortcut: Ctrl+Shift+L</div>
   <script src="popup.js"></script>

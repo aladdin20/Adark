@@ -2,7 +2,9 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   invert: false,
   darkenBright: true,
-  dimColors: true
+  dimColors: true,
+  brightness: 1,
+  saturation: 1
 };
 
 // ---------- Helpers ----------

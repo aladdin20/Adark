@@ -10,19 +10,30 @@
     enabled: true,
     invert: false,
     darkenBright: true,
-    dimColors: true
+    dimColors: true,
+    brightness: 1,
+    saturation: 1
+  };
+
+  const LIMITS = {
+    brightness: { min: 0.25, max: 1 },
+    saturation: { min: 0, max: 1.5 }
   };
 
   let settings = { ...DEFAULT_SETTINGS };
   let observer = null;
 
-  // ---------- Mode 1: Invert ----------
-  function buildInvertCSS() {
+  function clamp(name, value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return DEFAULT_SETTINGS[name];
+    const { min, max } = LIMITS[name];
+    return Math.min(max, Math.max(min, n));
+  }
+
+  // ---------- Mode 1: Invert (media pass) ----------
+  // Inverting <html> would invert images too, so they are flipped back.
+  function buildInvertMediaCSS() {
     return `
-      html {
-        filter: invert(1) hue-rotate(180deg) !important;
-        background: #111 !important;
-      }
       img, video, iframe, canvas, svg, picture,
       [style*="background-image"] {
         filter: invert(1) hue-rotate(180deg) !important;
@@ -30,12 +41,25 @@
     `;
   }
 
-  // ---------- Mode 3: Dim ----------
-  function buildDimCSS() {
+  // ---------- Combined filter (modes 1, 3 + brightness/saturation sliders) ----------
+  // `filter` is not additive: with several rules on html only the last one wins,
+  // so every html-level effect has to be merged into a single declaration.
+  function buildFilterCSS() {
+    const parts = [];
+    if (settings.invert) parts.push("invert(1)", "hue-rotate(180deg)");
+    if (settings.dimColors) parts.push("brightness(0.85)", "contrast(0.95)", "saturate(0.85)");
+
+    const brightness = clamp("brightness", settings.brightness);
+    const saturation = clamp("saturation", settings.saturation);
+    if (brightness !== 1) parts.push(`brightness(${brightness})`);
+    if (saturation !== 1) parts.push(`saturate(${saturation})`);
+    if (!parts.length) return null;
+
+    const background = settings.invert ? "#111" : settings.dimColors ? "#101010" : null;
     return `
       html {
-        filter: brightness(0.85) contrast(0.95) saturate(0.85) !important;
-        background: #101010 !important;
+        filter: ${parts.join(" ")} !important;
+        ${background ? `background: ${background} !important;` : ""}
       }
     `;
   }
@@ -131,11 +155,15 @@
   }
 
   // ---------- Apply ----------
-  function removeInvertStyle() {
-    document.getElementById(STYLE_ID + "-invert")?.remove();
+  function removeFilterStyles() {
+    document.getElementById(STYLE_ID + "-filter")?.remove();
+    document.getElementById(STYLE_ID + "-invert-media")?.remove();
   }
-  function removeDimStyle() {
-    document.getElementById(STYLE_ID + "-dim")?.remove();
+  function addStyle(id, textContent) {
+    const s = document.createElement("style");
+    s.id = id;
+    s.textContent = textContent;
+    (document.head || document.documentElement).appendChild(s);
   }
   function resetDarkenBright() {
     document.querySelectorAll(`[${ATTR}]`).forEach((el) => {
@@ -148,24 +176,15 @@
   }
 
   function applyAll() {
-    removeInvertStyle();
-    removeDimStyle();
+    removeFilterStyles();
     resetDarkenBright();
     stopObserver();
     if (!settings.enabled) return;
 
-    if (settings.invert) {
-      const s = document.createElement("style");
-      s.id = STYLE_ID + "-invert";
-      s.textContent = buildInvertCSS();
-      (document.head || document.documentElement).appendChild(s);
-    }
-    if (settings.dimColors) {
-      const s = document.createElement("style");
-      s.id = STYLE_ID + "-dim";
-      s.textContent = buildDimCSS();
-      (document.head || document.documentElement).appendChild(s);
-    }
+    const filterCss = buildFilterCSS();
+    if (filterCss) addStyle(STYLE_ID + "-filter", filterCss);
+    if (settings.invert) addStyle(STYLE_ID + "-invert-media", buildInvertMediaCSS());
+
     if (settings.darkenBright) {
       requestAnimationFrame(() => {
         applyDarkenBright(document.body);
