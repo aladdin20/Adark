@@ -1,28 +1,19 @@
-const DEFAULT_SETTINGS = {
-  enabled: true,
-  invert: false,
-  darkenBright: true,
-  dimColors: true,
-  brightness: 1,
-  saturation: 1
-};
+importScripts("defaults.js");
 
 // ---------- Helpers ----------
 function originOf(url) {
   try { return new URL(url).origin; } catch { return null; }
 }
 
-const keyFor = (origin) => `site_${origin}`;
-
 async function getSiteSettings(origin) {
   if (!origin) return { ...DEFAULT_SETTINGS };
-  const { [keyFor(origin)]: s } = await chrome.storage.local.get(keyFor(origin));
+  const { [siteKey(origin)]: s } = await chrome.storage.local.get(siteKey(origin));
   return { ...DEFAULT_SETTINGS, ...(s || {}) };
 }
 
 async function setSiteSettings(origin, settings) {
   if (!origin) return;
-  await chrome.storage.local.set({ [keyFor(origin)]: settings });
+  await chrome.storage.local.set({ [siteKey(origin)]: settings });
 }
 
 function badgeFor(settings) {
@@ -46,7 +37,7 @@ async function pushSettingsToTab(tabId, settings) {
     await chrome.tabs.sendMessage(tabId, { action: "setSettings", settings });
   } catch {
     try {
-      await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["defaults.js", "content.js"] });
       await new Promise((r) => setTimeout(r, 50));
       await chrome.tabs.sendMessage(tabId, { action: "setSettings", settings });
     } catch (err) {
@@ -81,6 +72,25 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       .then(() => pushSettingsToTab(tabId, settings))
       .then(() => updateBadge(tabId, settings))
       .then(() => sendResponse({ ok: true, settings }));
+    return true;
+  }
+
+  // Popup resets one site back to the built-in defaults
+  if (msg.action === "resetSite") {
+    const { origin, tabId } = msg;
+    if (!origin) {
+      sendResponse({ ok: false, settings: { ...DEFAULT_SETTINGS } });
+      return true;
+    }
+    chrome.storage.local
+      .remove(siteKey(origin))
+      .then(() => pushSettingsToTab(tabId, DEFAULT_SETTINGS))
+      .then(() => updateBadge(tabId, DEFAULT_SETTINGS))
+      .then(() => sendResponse({ ok: true, settings: { ...DEFAULT_SETTINGS } }))
+      .catch((err) => {
+        console.warn("resetSite failed:", err);
+        sendResponse({ ok: false, settings: { ...DEFAULT_SETTINGS } });
+      });
     return true;
   }
 });
