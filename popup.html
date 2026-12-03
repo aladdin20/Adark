@@ -40,11 +40,11 @@
     input[type="range"] {
       width: 100%; margin-top: 4px; cursor: pointer; accent-color: #4a90d9;
     }
-    #reset-adjust {
-      width: auto; padding: 4px 10px; margin: 6px 0 0;
+    #reset-adjust, #reset-site {
+      width: auto; padding: 4px 10px; margin: 6px 6px 0 0;
       font-size: 11px; background: #333; color: #ccc;
     }
-    #reset-adjust:hover { background: #444; }
+    #reset-adjust:hover, #reset-site:hover { background: #444; }
     .hint { font-size: 11px; color: #888; text-align: center; margin-top: 10px; }
   </style>
 </head>
@@ -80,7 +80,7 @@
       <label for="brightness">Brightness</label>
       <output id="brightness-value">100%</output>
     </div>
-    <input type="range" id="brightness" min="25" max="100" step="5" value="100" />
+    <input type="range" id="brightness" step="5" value="100" />
   </div>
   <div class="desc">Below 100% dims the whole page.</div>
 
@@ -89,13 +89,15 @@
       <label for="saturation">Saturation</label>
       <output id="saturation-value">100%</output>
     </div>
-    <input type="range" id="saturation" min="0" max="150" step="5" value="100" />
+    <input type="range" id="saturation" step="5" value="100" />
   </div>
   <div class="desc">0% is grayscale, above 100% is more vivid.</div>
 
   <button id="reset-adjust">Reset sliders</button>
+  <button id="reset-site">Reset this site</button>
 
   <div class="hint">Shortcut: Ctrl+Shift+L</div>
+  <script src="defaults.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
